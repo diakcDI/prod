@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    networks:
+      app-network:
+        ipv4_address: 172.21.0.11
+
+    ports:
+      - "8000:8000"
+
+    command:
+    - gunicorn
+    - mysite.wsgi:application
+    - --bind
+    - 0.0.0.0:8000
+
+    restart: always
+    env_file:
+    - .env
+    volumes:
+      - ./test_project/database:/app/database
+
+    logging: # вариант для логов в файл
+      driver: "json-file"
+      options:
+        max-file: 10
+        max-size: "200k"
+
+
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16
